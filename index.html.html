@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação de Matemática</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--surface:#FFFFFF;--surface2:#F0EDE6;--border:#D8D3C8;--border2:#B8B0A0;--text:#1A1814;--text2:#6B6358;--text3:#9C9288;--accent:#2C5F8A;--accent2:#5A8A4A;--error:#8A2C2C;--error-light:#F6E8E8;--gold:#7A6A3A;--gold-light:#F5F0E0;--r:4px;--rl:8px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+.page-header{background:var(--text);color:var(--bg);padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--gold)}
+.school{font-family:'DM Serif Display',serif;font-size:17px;letter-spacing:.02em}
+.subject{font-size:12px;font-weight:300;color:#A09888;margin-top:2px}
+.timer-wrap{display:none;align-items:center;gap:10px}
+.timer-label{font-size:11px;color:#A09888;text-transform:uppercase;letter-spacing:.08em}
+#timer-display{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--bg);transition:color .3s}
+#timer-display.urgent{color:#E87070}
+.prog-wrap{height:3px;background:var(--border)}
+.prog-bar{height:3px;background:var(--accent);width:0%;transition:width .5s}
+main{max-width:760px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.screen{display:none}.screen.active{display:block}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:2.5rem;margin-top:2rem}
+.login-title{font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+@media(max-width:500px){.form-row{grid-template-columns:1fr}}
+.form-group label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:500;color:var(--text2);margin-bottom:6px}
+.form-group input{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:border-color .2s}
+.form-group input:focus{outline:none;border-color:var(--accent);background:#fff}
+.err-msg{font-size:13px;color:var(--error);min-height:20px;margin-bottom:1rem}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:10px 22px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;letter-spacing:.03em;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{background:#1E4A6E}
+.btn-submit{background:var(--accent2);color:#fff;border-color:var(--accent2);padding:12px 28px;font-size:14px}
+.btn-submit:hover{background:#3E6B33}
+.info-strip{border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:1rem 1.25rem;background:var(--gold-light);margin-top:1.5rem;font-size:13px;color:var(--text2);line-height:1.7}
+.info-strip strong{color:var(--text)}
+.prova-meta{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.meta-nome{font-family:'DM Serif Display',serif;font-size:20px}
+.meta-num{font-size:12px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+.meta-badge{font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;color:var(--text2);font-weight:500;white-space:nowrap}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:1.25rem;overflow:hidden;transition:border-color .2s}
+.q-card:focus-within{border-color:var(--border2)}
+.q-head{display:flex;align-items:center;gap:10px;padding:.85rem 1.25rem;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.q-index{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;width:72px;flex-shrink:0}
+.badge{font-size:11px;padding:2px 10px;border-radius:999px;font-weight:500;border:1px solid}
+.b-blue{background:#E8EFF6;color:#1A4A70;border-color:#B0C8E0}
+.b-green{background:#EAF2E6;color:#2A5A1A;border-color:#A8C8A0}
+.b-amber{background:var(--gold-light);color:var(--gold);border-color:#D0C090}
+.b-purple{background:#F0EEFC;color:#3A2A8A;border-color:#C0B8E8}
+.q-body{padding:1.25rem}
+.q-enunciado{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:1rem}
+.q-formula{font-family:'DM Mono',monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;margin-bottom:.85rem;color:var(--accent);line-height:1.6}
+.q-hint{font-size:12px;color:var(--text3);background:var(--surface2);border-radius:var(--r);padding:6px 10px;margin-bottom:1rem}
+.resp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.resp-item label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:500;color:var(--text2);margin-bottom:5px}
+.resp-item input{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;font-size:14px;font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);transition:border-color .2s}
+.resp-item input:focus{outline:none;border-color:var(--accent);background:#fff}
+.submit-row{display:flex;align-items:center;gap:1rem;margin-top:1.5rem;flex-wrap:wrap}
+.submit-note{font-size:12px;color:var(--text3)}
+.aguardo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:3.5rem 2.5rem;margin-top:2rem;text-align:center}
+.aguardo-icon{font-size:3rem;margin-bottom:1rem}
+.aguardo-title{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:.5rem}
+.aguardo-sub{font-size:14px;color:var(--text3);max-width:420px;margin:.5rem auto 0;line-height:1.8}
+.aguardo-info{display:inline-block;margin-top:1.5rem;font-family:'DM Mono',monospace;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:7px 16px;color:var(--text2)}
+.resultado-header{background:var(--text);color:var(--bg);border-radius:var(--rl);padding:2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.res-nome{font-family:'DM Serif Display',serif;font-size:22px}
+.res-sub{font-size:12px;color:#A09888;margin-top:3px}
+.score-big{font-family:'DM Mono',monospace;font-size:42px;font-weight:500}
+.score-pct{font-size:13px;color:#A09888;margin-top:2px;text-align:right}
+.score-green{color:#7ABA6A}.score-red{color:#E87070}
+.gab-panel{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;font-size:13px}
+.gab-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:3px}
+.gab-val{font-family:'DM Mono',monospace;color:var(--text);font-weight:500}
+.res-tag{font-size:12px;font-weight:500;padding:5px 12px;border-radius:var(--r);display:inline-block;border:1px solid}
+.res-ok{background:#EAF2E6;color:#2A5A1A;border-color:#A8C8A0}
+.res-err{background:var(--error-light);color:var(--error);border-color:#D8A8A8}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,24,20,.55);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--rl);border:1px solid var(--border);padding:2rem;max-width:380px;width:90%}
+.modal h3{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:.5rem}
+.modal p{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+sup{font-size:0.72em;vertical-align:super;line-height:0}
+@media print{.page-header,.prog-wrap,.btn,.submit-row,.modal-bg{display:none!important}}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div>
+    <div class="school">Avaliação de Matemática</div>
+    <div class="subject">Semelhança de Figuras · Semelhança de Triângulos · Potências nos Reais</div>
+  </div>
+  <div class="timer-wrap" id="timer-wrap">
+    <span class="timer-label">Tempo</span>
+    <span id="timer-display">45:00</span>
+  </div>
+</header>
+<div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+<main>
+  <div id="s-login" class="screen active">
+    <div class="login-card">
+      <div class="login-title">Identificação do aluno</div>
+      <div class="login-sub">Preencha seus dados para acessar sua prova personalizada.</div>
+      <div class="form-row">
+        <div class="form-group"><label>Nome completo</label><input type="text" id="in-nome" placeholder="Seu nome completo"></div>
+        <div class="form-group"><label>Número do aluno (1 – 43)</label><input type="number" id="in-num" min="1" max="43" placeholder="Ex: 17"></div>
+      </div>
+      <div class="err-msg" id="login-err"></div>
+      <button class="btn btn-accent" onclick="iniciarProva()">Iniciar prova</button>
+    </div>
+    <div class="info-strip"><strong>Instruções:</strong> Esta avaliação contém <strong>5 questões</strong> geradas exclusivamente para o seu número de aluno. O tempo disponível é de <strong>45 minutos</strong>. Respostas fracionárias devem ser digitadas no formato <strong>a/b</strong> (exemplo: <code>1/8</code>). A nota será divulgada após revisão do professor.</div>
+  </div>
+
+  <div id="s-prova" class="screen">
+    <div class="prova-meta">
+      <div><div class="meta-nome" id="hdr-nome"></div><div class="meta-num" id="hdr-num"></div></div>
+      <span class="meta-badge">5 questões · 45 min</span>
+    </div>
+    <div id="questoes-container"></div>
+    <div class="submit-row">
+      <button class="btn btn-submit" onclick="abrirModal()">Enviar prova</button>
+      <span class="submit-note">Após o envio, as respostas não poderão ser alteradas.</span>
+    </div>
+  </div>
+
+  <div id="s-aguardo" class="screen">
+    <div class="aguardo-card">
+      <div class="aguardo-icon">📋</div>
+      <div class="aguardo-title">Prova enviada com sucesso</div>
+      <div class="aguardo-sub">Suas respostas foram registradas e aguardam a revisão do professor.<br>A nota será divulgada em breve.</div>
+      <div class="aguardo-info" id="aguardo-info"></div>
+    </div>
+  </div>
+
+  <div id="s-resultado" class="screen">
+    <div class="resultado-header" id="res-header"></div>
+    <div id="res-questoes"></div>
+  </div>
+</main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>Confirmar envio</h3>
+    <p>Deseja enviar a prova agora? Após a confirmação, não será possível alterar nenhuma resposta.</p>
+    <div class="modal-btns">
+      <button class="btn" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-submit" onclick="submeterProva()">Confirmar envio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEMPO = 45*60;
+const STORAGE_KEY = 'avaliacao_mat_v1';
+let timerID=null, seg=TEMPO, provaData=null;
+
+function rng(seed){
+  let s=(seed*7919+314159)>>>0;
+  return ()=>{s=Math.imul(s^s>>>17,0x45d9f3b);s=Math.imul(s^s>>>11,0x1b873593);s=(s^s>>>6)>>>0;return s/0xffffffff;};
+}
+function pick(arr,r){return arr[Math.floor(r()*arr.length)];}
+function ri(lo,hi,r){return lo+Math.floor(r()*(hi-lo+1));}
+function mdc(a,b){return b===0?a:mdc(b,a%b);}
+function sup(b,e){return b===''?`<sup>${e}</sup>`:`${b}<sup>${e}</sup>`;}
+function pickUnique(arr,used,r){
+  const pool=arr.filter(v=>!used.has(v));
+  const val=(pool.length>0?pool:arr)[Math.floor(r()*(pool.length||arr.length))];
+  used.add(val);return val;
+}
+function gerarLadosTriangulo(r){
+  const A=[3,4,5,6,7,8],B=[4,5,6,7,8,9],C=[5,6,7,8,9,10];
+  for(let i=0;i<30;i++){const a=pick(A,r),b=pick(B,r),c=pick(C,r);if(a+b>c&&a+c>b&&b+c>a)return[a,b,c];}
+  return[3,4,5];
+}
+
+function gerarQuestoes(n){
+  const r=rng(n),qs=[],usedK=new Set();
+  {const k=pickUnique([2,3,4,5],usedK,r),l1=pick([3,4,5,6,7,8],r),l2=l1*k;
+   qs.push({num:1,tema:'Semelhança de figuras planas',badge:'b-blue',
+    enunciado:`Duas figuras são semelhantes com razão de semelhança k = ${k}.\nUm lado da figura menor mede ${l1} cm.\n\nQual é a medida do lado correspondente na figura maior?`,
+    formula:`lado maior = lado menor × k`,hint:`Multiplique o lado da figura menor pelo valor de k.`,
+    gabarito:[l2],gabFrac:[false],labels:['Lado maior (cm)'],gabItems:[`${l2} cm`]});}
+  {const k=pickUnique([2,3,4,5],usedK,r),l1=pick([3,4,5,6,7,8],r),l2=l1*k;
+   qs.push({num:2,tema:'Semelhança de figuras planas',badge:'b-blue',
+    enunciado:`Duas figuras são semelhantes. Um lado da figura menor mede ${l1} cm e o lado correspondente na figura maior mede ${l2} cm.\n\nQual é a razão de semelhança k (maior para menor)?`,
+    formula:`k = lado maior ÷ lado menor`,hint:`Divida o lado da figura maior pelo lado correspondente da menor.`,
+    gabarito:[k],gabFrac:[false],labels:['Razão de semelhança k'],gabItems:[`${k}`]});}
+  {const k=pickUnique([2,3,4,5],usedK,r),[a,b,c]=gerarLadosTriangulo(r);
+   const x=pick([0,1,2],r),ladoRef=[a,b,c][x],ladoRef2=ladoRef*k,outros=[[b,c],[a,c],[a,b]][x];
+   qs.push({num:3,tema:'Semelhança de triângulos',badge:'b-green',
+    enunciado:`O triângulo ABC é semelhante ao triângulo DEF, com lados correspondentes na mesma ordem.\nO triângulo ABC tem lados ${a} cm, ${b} cm e ${c} cm.\nO lado correspondente ao ${['AB','BC','AC'][x]} no triângulo DEF mede ${ladoRef2} cm.\n\n(a) Qual é a razão de semelhança k (DEF em relação a ABC)?\n(b) Quais são os outros dois lados do triângulo DEF?`,
+    formula:`k = lado DEF / lado ABC   |   demais lados DEF = lados ABC × k`,
+    hint:`Com k em mãos, multiplique cada lado de ABC para encontrar os lados de DEF.`,
+    gabarito:[k,outros[0]*k,outros[1]*k],gabFrac:[false,false,false],
+    labels:['(a) Razão k','(b) 2º lado DEF (cm)','(b) 3º lado DEF (cm)'],
+    gabItems:[`${k}`,`${outros[0]*k} cm`,`${outros[1]*k} cm`]});}
+  {const base=pick([2,3,4,5],r),e1=ri(2,5,r),e2=ri(1,3,r);
+   const vB=Math.pow(base,e1),vP=Math.pow(base,e1+e2),vD=Math.pow(base,e1-e2);
+   qs.push({num:4,tema:'Potências nos reais',badge:'b-amber',
+    enunciado:`Calcule o valor de cada potência e das expressões abaixo:\n\n(a) ${sup(base,e1)} =\n(b) ${sup(base,e1)} × ${sup(base,e2)} =\n(c) ${sup(base,e1)} ÷ ${sup(base,e2)} =`,
+    formula:`${sup('a','m')} · ${sup('a','n')} = ${sup('a','m+n')}   |   ${sup('a','m')} ÷ ${sup('a','n')} = ${sup('a','m−n')}`,
+    hint:`(b) some os expoentes; (c) subtraia os expoentes.`,
+    gabarito:[vB,vP,vD],gabFrac:[false,false,false],
+    labels:[`(a) ${sup(base,e1)} =`,`(b) ${sup(base,e1)} × ${sup(base,e2)} =`,`(c) ${sup(base,e1)} ÷ ${sup(base,e2)} =`],
+    gabItems:[`${sup(base,e1)} = ${vB}`,`${sup(base,e1+e2)} = ${vP}`,`${sup(base,e1-e2)} = ${vD}`]});}
+  {const base=pick([2,3,4,5],r),neg=ri(1,2,r),den=Math.pow(base,neg);
+   const sqb=pick([4,9,16,25,36,49,64],r),sqv=Math.round(Math.sqrt(sqb));
+   const b2=pick([2,3,4],r),em=ri(2,4,r),en=ri(2,3,r),vPP=Math.pow(b2,em*en);
+   qs.push({num:5,tema:'Potências nos reais',badge:'b-purple',
+    enunciado:`Calcule o valor de cada expressão no conjunto dos reais:\n\n(a) ${sup(base+3,0)} =\n(b) ${sup(base,'−'+neg)} =   [escreva como fração: a/b]\n(c) ${sup(sqb,'1/2')} =\n(d) (${sup(b2,em)})<sup>${en}</sup> =   [potência de potência]`,
+    formula:`${sup('a','0')} = 1   |   ${sup('a','−n')} = 1/${sup('a','n')}   |   ${sup('a','1/2')} = √a   |   (${sup('a','m')})<sup>n</sup> = ${sup('a','m·n')}`,
+    hint:`(a) expoente 0 vale 1; (b) inverta a base; (c) raiz quadrada; (d) multiplique os expoentes: ${em} × ${en} = ${em*en}.`,
+    gabarito:[1,`1/${den}`,sqv,vPP],gabFrac:[false,true,false,false],
+    labels:[`(a) ${sup(base+3,0)} =`,`(b) ${sup(base,'−'+neg)} =`,`(c) ${sup(sqb,'1/2')} =`,`(d) (${sup(b2,em)})<sup>${en}</sup> =`],
+    gabItems:[`1`,`1/${den}`,`${sqv}`,`${vPP}`]});}
+  return qs;
+}
+
+function normFrac(s){
+  s=String(s).replace(/\s/g,'');
+  if(!s.includes('/'))return s;
+  const[a,b]=s.split('/').map(parseFloat);
+  if(isNaN(a)||isNaN(b)||b===0)return s;
+  const g=mdc(Math.abs(a),Math.abs(b));return`${a/g}/${b/g}`;
+}
+function carregarTodos(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch{return{};}}
+function salvar(num,entrada){const t=carregarTodos();t[num]=entrada;localStorage.setItem(STORAGE_KEY,JSON.stringify(t));}
+
+function iniciarProva(){
+  const nome=document.getElementById('in-nome').value.trim();
+  const num=parseInt(document.getElementById('in-num').value);
+  const err=document.getElementById('login-err');
+  if(!nome){err.textContent='Por favor, informe seu nome completo.';return;}
+  if(!num||num<1||num>43){err.textContent='Informe um número de aluno entre 1 e 43.';return;}
+  err.textContent='';
+  const todos=carregarTodos(),entrada=todos[num];
+  if(entrada&&entrada.status==='corrigido'){mostrarResultadoFinal(entrada);return;}
+  if(entrada&&entrada.status==='pendente'){
+    document.getElementById('aguardo-info').textContent=
+      `Aluno nº ${String(num).padStart(2,'0')} · Código #${entrada.codigo} · Enviado às ${entrada.horario}`;
+    mostrar('s-aguardo');return;
+  }
+  const qs=gerarQuestoes(num);
+  provaData={nome,num,qs};
+  document.getElementById('hdr-nome').textContent=nome;
+  document.getElementById('hdr-num').textContent=`Aluno nº ${String(num).padStart(2,'0')} · Código: #${(num*1237+4481)%9999}`;
+  renderQuestoes(qs);
+  mostrar('s-prova');
+  document.getElementById('timer-wrap').style.display='flex';
+  iniciarTimer();window.scrollTo(0,0);
+}
+
+function renderQuestoes(qs){
+  const c=document.getElementById('questoes-container');c.innerHTML='';
+  qs.forEach(q=>{
+    const div=document.createElement('div');div.className='q-card';
+    let inputs='<div class="resp-grid">';
+    q.labels.forEach((lb,i)=>{
+      const tipo=q.gabFrac[i]?'text':'number';
+      inputs+=`<div class="resp-item"><label>${lb}</label><input type="${tipo}" id="q${q.num}_r${i}" placeholder="${q.gabFrac[i]?'ex: 1/8':'?'}"></div>`;
+    });
+    inputs+='</div>';
+    div.innerHTML=`
+      <div class="q-head"><span class="q-index">Questão 0${q.num}</span><span class="badge ${q.badge}">${q.tema}</span></div>
+      <div class="q-body">
+        <p class="q-enunciado" style="white-space:normal;">${q.enunciado.replace(/\n/g,'<br>')}</p>
+        <div class="q-formula">${q.formula}</div>
+        <div class="q-hint">${q.hint}</div>
+        ${inputs}
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function abrirModal(){document.getElementById('modal').classList.add('open');}
+function fecharModal(){document.getElementById('modal').classList.remove('open');}
+
+function submeterProva(){
+  fecharModal();clearInterval(timerID);
+  document.getElementById('timer-wrap').style.display='none';
+  const{nome,num,qs}=provaData;
+  const codigo=(num*1237+4481)%9999;
+  const horario=new Date().toLocaleString('pt-BR');
+  const questoes=qs.map(q=>({
+    numQ:q.num,tema:q.tema,badge:q.badge,enunciado:q.enunciado,
+    labels:q.labels,gabItems:q.gabItems,gabarito:q.gabarito,gabFrac:q.gabFrac,
+    respostas:q.gabarito.map((_,i)=>{const el=document.getElementById(`q${q.num}_r${i}`);return el?el.value.trim():'';})
+  }));
+  salvar(num,{num,nome,codigo,horario,status:'pendente',questoes});
+  document.getElementById('aguardo-info').textContent=
+    `Aluno nº ${String(num).padStart(2,'0')} · Código #${codigo} · Enviado às ${horario}`;
+  mostrar('s-aguardo');window.scrollTo(0,0);
+}
+
+function mostrarResultadoFinal(entrada){
+  const{nome,num,codigo,acertos,questoes}=entrada;
+  const total=questoes.length,pct=Math.round(acertos/total*100);
+  const cls=pct>=60?'score-green':'score-red';
+  const msg=pct>=80?'Excelente — domínio sólido do conteúdo.':pct>=60?'Aprovado — revise as questões incorretas.':'Abaixo da média — procure o professor para reforço.';
+  document.getElementById('res-header').innerHTML=`
+    <div><div class="res-nome">${nome}</div><div class="res-sub">Aluno nº ${String(num).padStart(2,'0')} · Código #${codigo}</div></div>
+    <div style="text-align:right"><div class="score-big ${cls}">${acertos}/${total}</div><div class="score-pct">${pct}% · ${msg}</div></div>`;
+  const rc=document.getElementById('res-questoes');rc.innerHTML='';
+  questoes.forEach(q=>{
+    const div=document.createElement('div');div.className='q-card';
+    let gabHtml='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:12px;">';
+    q.gabItems.forEach((g,i)=>{gabHtml+=`<div class="gab-panel"><div class="gab-label">${q.labels[i]}</div><div class="gab-val">${g}</div></div>`;});
+    gabHtml+='</div>';
+    div.innerHTML=`
+      <div class="q-head"><span class="q-index">Questão 0${q.numQ}</span><span class="badge ${q.badge}">${q.tema}</span>
+        <span class="res-tag ${q.ok?'res-ok':'res-err'}" style="margin-left:auto;">${q.ok?'✓ Correto':'✗ Incorreto'}</span></div>
+      <div class="q-body"><p class="q-enunciado" style="font-size:13px;white-space:normal;">${q.enunciado.replace(/\n/g,'<br>')}</p>${gabHtml}</div>`;
+    rc.appendChild(div);
+  });
+  mostrar('s-resultado');
+}
+
+function mostrar(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function iniciarTimer(){
+  seg=TEMPO;atualizarTimer();
+  timerID=setInterval(()=>{seg--;atualizarTimer();document.getElementById('prog-bar').style.width=((TEMPO-seg)/TEMPO*100)+'%';if(seg<=0){clearInterval(timerID);submeterProva();}},1000);
+}
+function atualizarTimer(){
+  const m=Math.floor(seg/60),s=seg%60,el=document.getElementById('timer-display');
+  if(!el)return;el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;el.className=seg<300?'urgent':'';
+}
+</script>
+</body>
+</html>
